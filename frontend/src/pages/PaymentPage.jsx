@@ -76,7 +76,7 @@ const PaymentPage = () => {
   return (
     <main style={styles.page}>
       <div style={styles.card}>
-        <div style={styles.logo}>MD</div>
+        <div style={styles.logo}>MDA</div>
 
         <h2 style={styles.shopName}>{SHOP_NAME}</h2>
 
@@ -112,7 +112,7 @@ const PaymentPage = () => {
 
         <p style={styles.instruction}>
           Select PhonePe, Google Pay, Paytm or another
-          supported UPI app if your device offers a chooser.
+                    supported UPI app.
         </p>
 
         <div style={styles.note}>
@@ -168,7 +168,7 @@ const styles = {
   },
   shopName: {
     fontSize: "21px",
-    color: "#292524",
+    color: "#5c0f22",
     margin: "8px 0",
   },
   subtitle: {

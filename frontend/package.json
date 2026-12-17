@@ -1,7 +1,7 @@
 {
   "name": "frontend",
   "version": "0.1.0",
-  "author": "Shivansh Vasu",
+  "author": "Raj Kishor Sah",
   "private": true,
   "dependencies": {
     "@reduxjs/toolkit": "^2.1.0",
