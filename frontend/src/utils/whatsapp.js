@@ -1,4 +1,3 @@
-
 const SHOP_NAME = "Maa Durga Abhushan Bhandar";
 const SHOP_UPI_ID = "8529137373@ibl";
 
@@ -36,10 +35,7 @@ export const toWhatsAppNumber = (mobile) => {
   }
 
   if (digits.length === 10) return `91${digits}`;
-
-  if (digits.length === 12 && digits.startsWith("91")) {
-    return digits;
-  }
+  if (digits.length === 12 && digits.startsWith("91")) return digits;
 
   return null;
 };
@@ -47,20 +43,31 @@ export const toWhatsAppNumber = (mobile) => {
 // Generate dynamic UPI payment link
 export const generateUPILink = (dueAmount, billNo) => {
   const due = Number(dueAmount);
+  if (!Number.isFinite(due) || due <= 0) return null;
 
-  if (!Number.isFinite(due) || due <= 0) {
-    return null;
-  }
+  // encodeURIComponent keeps spaces as %20 (not "+")
+  return (
+    `upi://pay?pa=${SHOP_UPI_ID}` +
+    `&pn=${encodeURIComponent(SHOP_NAME)}` +
+    `&am=${due.toFixed(2)}` +
+    `&cu=INR` +
+    `&tn=${encodeURIComponent(`Bill No ${cleanText(billNo)}`)}`
+  );
+};
+
+// Web payment page link
+const getPaymentPageUrl = (dueAmount, billNo) => {
+  const due = Number(dueAmount);
+  const billNumber = cleanText(billNo);
+
+  if (!Number.isFinite(due) || due <= 0 || !billNumber) return null;
 
   const params = new URLSearchParams({
-    pa: SHOP_UPI_ID,
-    pn: SHOP_NAME,
-    am: due.toFixed(2),
-    cu: "INR",
-    tn: `Bill No ${cleanText(billNo)}`,
+    amount: due.toFixed(2),
+    billNo: billNumber,
   });
 
-  return `upi://pay?${params.toString()}`;
+  return `${window.location.origin}/pay?${params.toString()}`;
 };
 
 // Build WhatsApp bill message
@@ -80,28 +87,21 @@ export const buildBillMessage = ({
 
   const total = Number.isFinite(totalValue) ? Math.max(totalValue, 0) : 0;
   const due = Number.isFinite(dueValue) ? Math.max(dueValue, 0) : 0;
-
   const paid = Math.max(total - due, 0);
   const date = formatMessageDate(billDate);
 
   const line = "--------------------";
   const out = [];
 
-  // Greeting
   out.push(name ? `Namaste *${name}* ji!` : "Namaste!");
   out.push("");
-
   out.push(`Thank you for shopping with *${SHOP_NAME}*!`);
   out.push("");
 
   out.push(line);
   out.push(`*Bill No:* ${billNumber}`);
+  if (date) out.push(`*Date:* ${date}`);
 
-  if (date) {
-    out.push(`*Date:* ${date}`);
-  }
-
-  // Bill details
   if (total > 0) {
     out.push(line);
     out.push(`*Total:* ${formatRupees(total)}`);
@@ -116,23 +116,19 @@ export const buildBillMessage = ({
 
   out.push(line);
 
-  // UPI payment option - only when balance is due
-  if (due > 0) {
-    const paymentLink = generateUPILink(due, billNumber);
+  // Payment option, only when balance is due
+  const paymentPageUrl = getPaymentPageUrl(due, billNumber);
 
-    if (paymentLink) {
-      out.push("");
-      out.push("*Pay Your Outstanding Balance*");
-      out.push(`*Amount to Pay: ${formatRupees(due)}*`);
-      out.push("");
-      out.push("Click the UPI payment link below:");
-      out.push(paymentLink);
-      out.push("");
-      out.push(`*Payment Note: Bill No ${billNumber}*`);
-    }
+  if (paymentPageUrl) {
+    out.push("");
+    out.push("*Pay Your Outstanding Balance*");
+    out.push(`*Amount to Pay: ${formatRupees(due)}*`);
+    out.push("");
+    out.push(`Pay Now: ${paymentPageUrl}`);
+    out.push("");
+    out.push(`*Payment Note: Bill No ${billNumber}*`);
   }
 
-  // Bill photo link
   if (photoUrl) {
     out.push("");
     out.push("*Bill Photo:*");
@@ -155,9 +151,7 @@ export const openWhatsAppChat = (bill) => {
   }
 
   const message = buildBillMessage(bill);
-
-  const url =
-    `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  const url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
   window.open(url, "_blank", "noopener,noreferrer");
 };
@@ -167,32 +161,17 @@ export const fetchBillPhotoFile = async (bill) => {
   if (!bill.photoUrl) return null;
 
   const res = await fetch(bill.photoUrl);
-
-  if (!res.ok) {
-    throw new Error("Could not load the photo.");
-  }
+  if (!res.ok) throw new Error("Could not load the photo.");
 
   const blob = await res.blob();
 
-  const extension =
-    blob.type === "image/png" ? "png" :
-    blob.type === "image/webp" ? "webp" :
-    "jpg";
+  const type = blob.type || "image/jpeg";
+  const extension = type === "image/jpeg" ? "jpg" : type.split("/")[1];
+  const fileName = cleanText(bill.billNo).replace(/[\\/:?"<>|]/g, "-") || "bill";
 
-  const file = new File(
-    [blob],
-    `${cleanText(bill.billNo) || "bill"}.${extension}`,
-    {
-      type: blob.type || "image/jpeg",
-    }
-  );
+  const file = new File([blob], `${fileName}.${extension}`, { type });
 
-  if (
-    !navigator.canShare ||
-    !navigator.canShare({ files: [file] })
-  ) {
-    return null;
-  }
+  if (!navigator.canShare?.({ files: [file] })) return null;
 
   return file;
 };
@@ -205,9 +184,6 @@ export const shareBillFile = (file, bill) => {
 
   return navigator.share({
     files: [file],
-    text: buildBillMessage({
-      ...bill,
-      photoUrl: "",
-    }),
+    text: buildBillMessage({ ...bill, photoUrl: "" }),
   });
 };
