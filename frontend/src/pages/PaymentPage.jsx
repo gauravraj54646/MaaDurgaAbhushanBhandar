@@ -111,9 +111,9 @@ const PaymentPage = () => {
 
         {/* QR */}
         <section style={s.section}>
-          <p style={s.label}>Or scan the QR code</p>
+          <p style={s.label}>Scan the QR code</p>
           <img src={QR_PATH2} alt="Shop UPI QR code" style={s.qr} />
-          <p style={s.muted}>{RECEIVER2}</p>
+      {  /*  <p style={s.muted}>{RECEIVER2}</p> */}
           <a href={QR_PATH2} download="maa-durga-qr.png" style={s.link}>
             Download QR
           </a>
