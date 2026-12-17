@@ -64,17 +64,25 @@ router.post('/bill-photo', protect, admin, handleUpload, async (req, res) => {
 // DELETE /api/uploads/bill-photo   body: { publicId }
 router.delete('/bill-photo', protect, admin, async (req, res) => {
   try {
-    const { publicId } = req.body;
+    const { publicId } = req.body || {};
 
     // Only allow deleting files inside our "bills" folder
     if (!publicId || typeof publicId !== 'string' || !publicId.startsWith('bills/')) {
       return res.status(400).json({ message: 'Invalid publicId.' });
     }
 
-    await cloudinary.uploader.destroy(publicId);
+    const { result } = await cloudinary.uploader.destroy(publicId, {
+      invalidate: true,
+    });
+
+    if (result !== 'ok') {
+      return res.status(404).json({ message: 'Photo not found.' });
+    }
+
     res.json({ message: 'Photo deleted.' });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch (error)  {
+    console.error('Photo upload failed:', error);
+    res.status(500).json({ message: 'Upload failed. Please try again.' });
   }
 });
 

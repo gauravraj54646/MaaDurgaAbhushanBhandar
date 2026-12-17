@@ -28,7 +28,12 @@ const cleanPhoto = (photo) => {
 const deletePhotoFromCloudinary = async (publicId) => {
   if (!publicId) return;
   try {
-    await cloudinary.uploader.destroy(publicId);
+    const { result } = await cloudinary.uploader.destroy(publicId, {
+      invalidate: true,
+    });
+    if (result !== 'ok') {
+      console.error('Cloudinary delete:', publicId, result);
+    }
   } catch (err) {
     console.error('Cloudinary delete failed:', err.message);
   }

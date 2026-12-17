@@ -97,11 +97,11 @@ export const buildBillMessage = ({
 
   // Greeting (2 short lines)
   out.push(name ? `Namaste *${name}* ji,` : "Namaste,");
-  out.push(`Thank you for shopping with *${SHOP_NAME}*.`);
+  out.push(`Thank you for shopping with \n*${SHOP_NAME}*.`);
   out.push("");
 
   // Bill summary (what the customer scans first)
-  out.push(date ? `Bill No: *${billNumber}*  •  ${date}` : `Bill No: *${billNumber}*`);
+  out.push(date ? `Bill No: *${billNumber}*  •Date  ${date}` : `Bill No: *${billNumber}*`);
 
   if (total > 0) {
     out.push(paid > 0 && due > 0
