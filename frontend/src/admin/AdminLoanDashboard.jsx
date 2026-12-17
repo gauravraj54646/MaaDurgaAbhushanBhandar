@@ -42,7 +42,7 @@ const AdminLoanDashboard = () => {
   return (
     <div className="ald-wrap">
       <div className="ald-head">
-        <img src="/ShopNestLogo.png" alt="Logo" className="ald-logo" />
+        <img src="/MaaDurga-v2.png" alt="Logo" className="ald-logo" />
         <h2 className="ald-title">Admin Loan Dashboard</h2>
       </div>
       <p className="ald-welcome">

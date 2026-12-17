@@ -55,7 +55,7 @@ const Navbar = () => {
       <div className="navbar-brand">
         <Link to="/">
           <img
-            src="/ShopNestLogo.png"
+            src="/MaaDurga-v2.png"
             alt="Maa Durga Abhushan Bhandar"
             style={{
               height: '36px',
