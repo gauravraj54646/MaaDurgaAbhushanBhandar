@@ -4,13 +4,19 @@ const SHOP_UPI_ID = "8529137373@ibl";
 // Format Indian currency
 const formatRupees = (value) =>
   `₹${Number(value || 0).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   })}`;
 
 // Clean text for WhatsApp formatting
 const cleanText = (text) =>
   String(text || "").replace(/[*_~`]/g, "").trim();
+
+// Safe, non-negative amount
+const toAmount = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(n, 0) : 0;
+};
 
 // Format bill date
 const formatMessageDate = (value) => {
@@ -42,8 +48,8 @@ export const toWhatsAppNumber = (mobile) => {
 
 // Generate dynamic UPI payment link
 export const generateUPILink = (dueAmount, billNo) => {
-  const due = Number(dueAmount);
-  if (!Number.isFinite(due) || due <= 0) return null;
+  const due = toAmount(dueAmount);
+  if (due <= 0) return null;
 
   // encodeURIComponent keeps spaces as %20 (not "+")
   return (
@@ -57,10 +63,10 @@ export const generateUPILink = (dueAmount, billNo) => {
 
 // Web payment page link
 const getPaymentPageUrl = (dueAmount, billNo) => {
-  const due = Number(dueAmount);
+  const due = toAmount(dueAmount);
   const billNumber = cleanText(billNo);
 
-  if (!Number.isFinite(due) || due <= 0 || !billNumber) return null;
+  if (due <= 0 || !billNumber) return null;
 
   const params = new URLSearchParams({
     amount: due.toFixed(2),
@@ -82,61 +88,50 @@ export const buildBillMessage = ({
   const name = cleanText(customerName);
   const billNumber = cleanText(billNo);
 
-  const totalValue = Number(grandTotal || 0);
-  const dueValue = Number(balanceDue || 0);
-
-  const total = Number.isFinite(totalValue) ? Math.max(totalValue, 0) : 0;
-  const due = Number.isFinite(dueValue) ? Math.max(dueValue, 0) : 0;
+  const total = toAmount(grandTotal);
+  const due = toAmount(balanceDue);
   const paid = Math.max(total - due, 0);
   const date = formatMessageDate(billDate);
 
-  const line = "--------------------";
   const out = [];
 
-  out.push(name ? `Namaste *${name}* ji!` : "Namaste!");
-  out.push("");
-  out.push(`Thank you for shopping with *${SHOP_NAME}*!`);
+  // Greeting (2 short lines)
+  out.push(name ? `Namaste *${name}* ji,` : "Namaste,");
+  out.push(`Thank you for shopping with *${SHOP_NAME}*.`);
   out.push("");
 
-  out.push(line);
-  out.push(`*Bill No:* ${billNumber}`);
-  if (date) out.push(`*Date:* ${date}`);
+  // Bill summary (what the customer scans first)
+  out.push(date ? `Bill No: *${billNumber}*  •  ${date}` : `Bill No: *${billNumber}*`);
 
   if (total > 0) {
-    out.push(line);
-    out.push(`*Total:* ${formatRupees(total)}`);
-
-    if (due > 0) {
-      out.push(`*Paid:* ${formatRupees(paid)}`);
-      out.push(`*Balance Due:* ${formatRupees(due)}`);
-    } else {
-      out.push("*Payment:* Paid in full!");
-    }
+    out.push(paid > 0 && due > 0
+      ? `Total: ${formatRupees(total)}  •  Paid: ${formatRupees(paid)}`
+      : `Total: ${formatRupees(total)}`);
   }
 
-  out.push(line);
+  if (due > 0) {
+    out.push(`*Balance due: ${formatRupees(due)}*`);
+  } else if (total > 0) {
+    out.push("*Paid in full*");
+  }
 
-  // Payment option, only when balance is due
+  // Payment link on its own line so it is easy to tap
   const paymentPageUrl = getPaymentPageUrl(due, billNumber);
 
   if (paymentPageUrl) {
     out.push("");
-    out.push("*Pay Your Outstanding Balance*");
-    out.push(`*Amount to Pay: ${formatRupees(due)}*`);
-    out.push("");
-    out.push(`Pay Now: ${paymentPageUrl}`);
-    out.push("");
-    out.push(`*Payment Note: Bill No ${billNumber}*`);
+    out.push("Tap to pay:");
+    out.push(paymentPageUrl);
   }
 
   if (photoUrl) {
     out.push("");
-    out.push("*Bill Photo:*");
+    out.push("View your bill:");
     out.push(photoUrl);
   }
 
   out.push("");
-  out.push("Thank you! Please visit again!");
+  out.push("Please visit again!");
 
   return out.join("\n");
 };
