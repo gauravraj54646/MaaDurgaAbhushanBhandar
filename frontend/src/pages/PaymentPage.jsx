@@ -6,8 +6,6 @@ const SHOP_UPI_ID = "8529137373@ibl";
 const RECEIVER = "Gaurav Kumar";
 const QR_PATH = "/shop-qr.png";
 
-const Mark = ({ children }) => <strong style={s.mark}>{children}</strong>;
-
 const PaymentPage = () => {
   const [copied, setCopied] = useState("");
   const [showHelp, setShowHelp] = useState(false);
@@ -17,15 +15,18 @@ const PaymentPage = () => {
   const billNo = (params.get("billNo") || "").trim();
 
   const valid =
-    Number.isFinite(amount) && amount > 0 && amount <= 10000000 &&
-    billNo.length > 0 && billNo.length <= 60;
+    Number.isFinite(amount) &&
+    amount > 0 &&
+    amount <= 10000000 &&
+    billNo.length > 0 &&
+    billNo.length <= 60;
 
   if (!valid) {
     return (
       <main style={s.page}>
         <div style={s.card}>
-          <h2>Invalid payment link</h2>
-          <p>Please contact {SHOP_NAME} for your bill details.</p>
+          <h1 style={s.shop}>Invalid payment link</h1>
+          <p style={s.muted}>Please contact {SHOP_NAME} for your bill.</p>
         </div>
       </main>
     );
@@ -45,119 +46,213 @@ const PaymentPage = () => {
   const copyId = async () => {
     try {
       await navigator.clipboard.writeText(SHOP_UPI_ID);
-      setCopied("UPI ID copied");
+      setCopied("Copied");
     } catch {
-      setCopied("Press and hold the UPI ID to copy it");
+      setCopied("Press and hold the ID to copy");
     }
   };
 
   return (
     <main style={s.page}>
       <div style={s.card}>
-        <h1 style={s.shop}>{SHOP_NAME}</h1>
-        <p style={s.text}>Bill No: <Mark>{billNo}</Mark></p>
-        <div style={s.amount}>{rupees}</div>
+        {/* Header */}
+        <header style={s.header}>
+          <h1 style={s.shop}>{SHOP_NAME}</h1>
+          <p style={s.muted}>Bill {billNo}</p>
+        </header>
 
-        <button
-          type="button"
-          onClick={() => {
-            setShowHelp(true);
-            window.location.href = upiLink;
-          }}
-          style={s.primary}
-        >
-          Pay by any UPI app
-        </button>
+        {/* Amount */}
+        <section style={s.amountBlock}>
+          <div style={s.amount}>{rupees}</div>
+        </section>
 
-        {showHelp && (
-          <div>
-            <p style={s.text}>
-              <Mark>Payment not working?</Mark> Copy the UPI ID or use the QR
-              code below. Check your UPI history first, so you don't pay twice.
-            </p>
-            <p style={s.upi}>{SHOP_UPI_ID}</p>
-            <button type="button" onClick={copyId} style={s.secondary}>
-              Copy UPI ID
-            </button>
-            <p role="status" style={s.text}>{copied}</p>
-          </div>
-        )}
+        {/* Primary action */}
+        <section style={s.section}>
+          <button
+            type="button"
+            onClick={() => {
+              setShowHelp(true);
+              window.location.href = upiLink;
+            }}
+            style={s.primary}
+          >
+            Pay with UPI
+          </button>
 
-        <p style={s.text}>Or pay using our <Mark>QR code</Mark></p>
-        <img src={QR_PATH} alt="Shop UPI QR code" style={s.qr} />
-        <p style={s.text}>Receiver name: <Mark>{RECEIVER}</Mark></p>
+          {showHelp && (
+            <div style={s.help}>
+              <p style={s.muted}>
+                Didn't open? Copy the UPI ID below. Check your UPI history
+                first to avoid paying twice.
+              </p>
+              <p style={s.upi}>{SHOP_UPI_ID}</p>
+              <button type="button" onClick={copyId} style={s.secondary}>
+                Copy UPI ID
+              </button>
+              <p role="status" style={s.status}>
+                {copied}
+              </p>
+            </div>
+          )}
+        </section>
 
-        <a href={QR_PATH} download="maa-durga-qr.png" style={s.secondary}>
-          Download QR code
-        </a>
+        <hr style={s.divider} />
 
-        <ol style={s.steps}>
-          <li><Mark>Download</Mark> the QR code.</li>
-          <li>Open your UPI app and tap <Mark>Scan</Mark>.</li>
-          <li>Choose the QR image from your <Mark>gallery</Mark>.</li>
-          <li>Enter <Mark>{rupees}</Mark> and pay.</li>
-        </ol>
+        {/* QR */}
+        <section style={s.section}>
+          <p style={s.label}>Or scan the QR code</p>
+          <img src={QR_PATH} alt="Shop UPI QR code" style={s.qr} />
+          <p style={s.muted}>{RECEIVER}</p>
+          <a href={QR_PATH} download="maa-durga-qr.png" style={s.link}>
+            Download QR
+          </a>
+        </section>
 
-        <p style={s.text}>
-          After payment, please <Mark>send us the screenshot</Mark> on WhatsApp{" "}
-          <FaWhatsapp aria-hidden="true" color="#25d366" size={18}
-            style={{ verticalAlign: "middle" }} />
-        </p>
-        <p style={s.text}>Thank you for shopping with us!</p>
+        <hr style={s.divider} />
+
+        {/* Footer */}
+        <footer style={s.footer}>
+          <p style={s.muted}>
+            After paying, send the screenshot on WhatsApp{" "}
+            <FaWhatsapp
+              aria-hidden="true"
+              color="#25d366"
+              size={16}
+              style={{ verticalAlign: "text-bottom" }}
+            />
+          </p>
+          <p style={s.thanks}>Thank you</p>
+        </footer>
       </div>
     </main>
   );
 };
 
+const INK = "#2b1a16";
+const MAROON = "#5c0f22";
+const GOLD = "#b8892b";
+const MUTED = "#7a6a63";
+const LINE = "#eadfce";
+
 const button = {
   display: "block",
   width: "100%",
   boxSizing: "border-box",
-  padding: "15px",
+  padding: "16px",
   borderRadius: "10px",
-  border: "2px solid #5c0f22",
   fontSize: "16px",
-  fontWeight: "bold",
+  fontWeight: 600,
   cursor: "pointer",
   textDecoration: "none",
+  textAlign: "center",
+  fontFamily: "inherit",
 };
 
 const s = {
   page: {
     minHeight: "100vh",
-    background: "#2a0710",
+    background: "#f6f1e8",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    padding: "16px",
-    fontFamily: "Arial, sans-serif",
+    padding: "32px 16px",
+    boxSizing: "border-box",
+    fontFamily: "'Helvetica Neue', Arial, sans-serif",
   },
   card: {
     width: "100%",
     maxWidth: "400px",
-    background: "#fffaf0",
-    border: "3px solid #d9a42c",
-    borderRadius: "12px",
-    padding: "24px 22px",
+    background: "#ffffff",
+    border: `1px solid ${LINE}`,
+    borderTop: `3px solid ${GOLD}`,
+    borderRadius: "14px",
+    padding: "48px 32px",
     textAlign: "center",
-    color: "#3b1a12",
+    color: INK,
+    boxSizing: "border-box",
   },
-  shop: { fontFamily: "Georgia, serif", fontSize: "22px", color: "#5c0f22" },
-  text: { fontSize: "14px", lineHeight: 1.6 },
-  mark: { background: "#fde9a9", color: "#5c0f22", padding: "0 4px" },
+  header: { marginBottom: "40px" },
+  shop: {
+    fontFamily: "Georgia, serif",
+    fontSize: "22px",
+    fontWeight: 400,
+    lineHeight: 1.35,
+    color: MAROON,
+    margin: "0 0 10px",
+  },
+  amountBlock: { marginBottom: "40px" },
   amount: {
-    fontSize: "34px",
-    fontWeight: "bold",
-    color: "#5c0f22",
-    background: "#fde9a9",
-    padding: "10px",
-    margin: "8px 0 20px",
+    fontFamily: "Georgia, serif",
+    fontSize: "44px",
+    fontWeight: 400,
+    color: INK,
+    letterSpacing: "-0.5px",
   },
-  qr: { width: "100%", maxWidth: "240px", margin: "12px auto", display: "block" },
-  primary: { ...button, background: "#5c0f22", color: "#ffe9a8" },
-  secondary: { ...button, background: "transparent", color: "#5c0f22" },
-  steps: { textAlign: "left", fontSize: "14px", lineHeight: 2 },
-  upi: { fontWeight: "bold", fontSize: "17px", userSelect: "all" },
+  section: { margin: 0 },
+  label: {
+    fontSize: "14px",
+    color: MUTED,
+    margin: "0 0 20px",
+  },
+  muted: {
+    fontSize: "14px",
+    lineHeight: 1.7,
+    color: MUTED,
+    margin: 0,
+  },
+  primary: {
+    ...button,
+    background: MAROON,
+    color: "#fff",
+    border: `1px solid ${MAROON}`,
+  },
+  secondary: {
+    ...button,
+    background: "transparent",
+    color: MAROON,
+    border: `1px solid ${MAROON}`,
+    marginTop: "16px",
+  },
+  help: { marginTop: "32px" },
+  upi: {
+    fontSize: "17px",
+    fontWeight: 600,
+    margin: "20px 0 0",
+    userSelect: "all",
+    letterSpacing: "0.3px",
+  },
+  status: {
+    fontSize: "13px",
+    color: MUTED,
+    margin: "12px 0 0",
+    minHeight: "18px",
+  },
+  divider: {
+    border: "none",
+    borderTop: `1px solid ${LINE}`,
+    margin: "40px 0",
+  },
+  qr: {
+    width: "100%",
+    maxWidth: "200px",
+    display: "block",
+    margin: "0 auto 20px",
+  },
+  link: {
+    display: "inline-block",
+    marginTop: "20px",
+    fontSize: "14px",
+    color: MAROON,
+    textDecoration: "underline",
+    textUnderlineOffset: "4px",
+  },
+  footer: { margin: 0 },
+  thanks: {
+    fontFamily: "Georgia, serif",
+    fontSize: "16px",
+    color: MAROON,
+    margin: "20px 0 0",
+  },
 };
 
 export default PaymentPage;
