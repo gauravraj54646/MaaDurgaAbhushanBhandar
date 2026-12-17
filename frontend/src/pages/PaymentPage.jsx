@@ -1,236 +1,148 @@
-
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 
 const SHOP_NAME = "Maa Durga Abhushan Bhandar";
-const SHOP_UPI_ID = "8529137373@ibl"; // Your currently verified UPI ID
-
-const formatRupees = (value) =>
-  Number(value).toLocaleString("en-IN", {
-    style: "currency",
-    currency: "INR",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+const SHOP_UPI_ID = "8529137373@ibl";
+const QR_PATH = "/shop-qr.png";
 
 const PaymentPage = () => {
-  const [opening, setOpening] = useState(false);
+  const [copied, setCopied] = useState("");
+  const [showSteps, setShowSteps] = useState(false);
 
-  const { amount, billNo } = useMemo(() => {
-    const params = new URLSearchParams(window.location.search);
-
-    return {
-      amount: Number(params.get("amount")),
-      billNo: (params.get("billNo") || "").trim(),
-    };
-  }, []);
+  const params = new URLSearchParams(window.location.search);
+  const amount = Number(params.get("amount"));
+  const billNo = (params.get("billNo") || "").trim();
 
   const valid =
-    Number.isFinite(amount) &&
-    amount > 0 &&
-    amount <= 10000000 &&
-    /^\d+(\.\d{1,2})?$/.test(String(amount)) &&
-    billNo.length > 0 &&
-    billNo.length <= 60;
+    Number.isFinite(amount) && amount > 0 && amount <= 10000000 &&
+    billNo.length > 0 && billNo.length <= 60;
 
-  const upiLink = useMemo(() => {
-    if (!valid) return "";
-
-    const params = new URLSearchParams({
-      pa: SHOP_UPI_ID,
-      pn: SHOP_NAME,
-      tr: billNo,
-      tn: `Bill No ${billNo}`,
-      am: amount.toFixed(2),
-      cu: "INR",
-    });
-
-    return `upi://pay?${params.toString()}`;
-  }, [valid, amount, billNo]);
-
-  const handlePayment = () => {
-    if (!valid || !upiLink) return;
-
-    setOpening(true);
-
-    // Launch the generic UPI Intent from a direct user click.
-    window.location.href = upiLink;
-
-    // Restore button if the browser stays on the page.
-    window.setTimeout(() => {
-      setOpening(false);
-    }, 3000);
+  const copyId = async () => {
+    try {
+      await navigator.clipboard.writeText(SHOP_UPI_ID);
+      setCopied("UPI ID copied");
+    } catch {
+      setCopied("Press and hold the UPI ID to copy it");
+    }
   };
 
   if (!valid) {
     return (
-      <main style={styles.page}>
-        <div style={styles.card}>
+      <main style={s.page}>
+        <div style={s.card}>
           <h2>Invalid payment link</h2>
-          <p>Please contact Maa Durga Abhushan Bhandar
-             for the correct bill details.</p>
+          <p>Please contact {SHOP_NAME} for your bill details.</p>
         </div>
       </main>
     );
   }
 
+  const rupees = amount.toLocaleString("en-IN", {
+    style: "currency",
+    currency: "INR",
+  });
+
   return (
-    <main style={styles.page}>
-      <div style={styles.card}>
-        <div style={styles.logo}>MDA</div>
+    <main style={s.page}>
+      <div style={s.card}>
+        <h1 style={s.shop}>{SHOP_NAME}</h1>
+        <p style={s.muted}>Bill No: {billNo}</p>
+        <div style={s.amount}>{rupees}</div>
 
-        <h2 style={styles.shopName}>{SHOP_NAME}</h2>
-
-        <p style={styles.subtitle}>
-          Secure UPI payment
-        </p>
-
-        <div style={styles.amountBox}>
-          <p style={styles.label}>Outstanding Amount</p>
-
-          <h1 style={styles.amount}>
-            {formatRupees(amount)}
-          </h1>
-
-          <p style={styles.bill}>
-            Bill No: {billNo}
-          </p>
-        </div>
-
+        {/* Method 1: UPI ID */}
         <button
           type="button"
-          onClick={handlePayment}
-          disabled={opening}
-          style={{
-            ...styles.payButton,
-            opacity: opening ? 0.7 : 1,
+          onClick={() => {
+            setShowSteps(true);
+            copyId();
           }}
+          style={s.primary}
         >
-          {opening
-            ? "Opening UPI app..."
-            : "Pay by any UPI app"}
+          Pay by any UPI app
         </button>
 
-        <p style={styles.instruction}>
-          Select PhonePe, Google Pay, Paytm or another
-                    supported UPI app.
-        </p>
+        {showSteps && (
+          <div>
+            <p role="status" style={s.muted}>{copied}</p>
+            <p style={s.upi}>{SHOP_UPI_ID}</p>
+            <ol style={s.steps}>
+              <li>Open PhonePe, Google Pay, Paytm or any UPI app.</li>
+              <li>Choose "Pay to UPI ID" and paste the ID.</li>
+              <li>Enter {rupees} and pay.</li>
+            </ol>
+          </div>
+        )}
 
-        <div style={styles.note}>
-          <strong>Payment reference</strong>
-          <p>Bill No: {billNo}</p>
-          <p>Receiver: {SHOP_UPI_ID}</p>
-        </div>
+        {/* Method 2: QR code */}
+        <p style={s.muted}>Or pay using our QR code</p>
+        <img src={QR_PATH} alt="Shop UPI QR code" style={s.qr} />
 
-        <p style={styles.warning}>
-          Please verify the receiver name and amount
-          in your UPI app before authorizing payment.
-        </p>
+        <a href={QR_PATH} download="maa-durga-qr.png" style={s.secondary}>
+          Download QR code
+        </a>
 
-        <p style={styles.footer}>
-          Thank you for shopping with us!
+        <ol style={s.steps}>
+          <li>Download the QR code.</li>
+          <li>Open your UPI app and tap Scan.</li>
+          <li>Choose the QR image from your gallery.</li>
+          <li>Enter {rupees} and pay.</li>
+        </ol>
+
+        <p style={s.muted}>
+          Check the receiver name before paying. After payment, please
+          send us the screenshot on WhatsApp.
         </p>
+        <p style={s.muted}>Thank you for shopping with us!</p>
       </div>
     </main>
   );
 };
 
-const styles = {
+const button = {
+  display: "block",
+  width: "100%",
+  boxSizing: "border-box",
+  padding: "15px",
+  borderRadius: "10px",
+  border: "2px solid #5c0f22",
+  fontSize: "16px",
+  fontWeight: "bold",
+  cursor: "pointer",
+  textDecoration: "none",
+};
+
+const s = {
   page: {
     minHeight: "100vh",
-    background: "#f3f4f6",
+    background: "#2a0710",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    padding: "20px",
+    padding: "16px",
     fontFamily: "Arial, sans-serif",
   },
   card: {
-    background: "#ffffff",
     width: "100%",
-    maxWidth: "420px",
-    padding: "28px 22px",
-    borderRadius: "18px",
-    boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
+    maxWidth: "400px",
+    background: "#fffaf0",
+    border: "3px solid #d9a42c",
+    borderRadius: "180px 180px 18px 18px",
+    padding: "56px 22px 24px",
     textAlign: "center",
+    color: "#3b1a12",
   },
-  logo: {
-    width: "58px",
-    height: "58px",
-    borderRadius: "50%",
-    background: "#7c2d12",
-    color: "#ffffff",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    margin: "0 auto 14px",
-    fontSize: "21px",
-    fontWeight: "bold",
-  },
-  shopName: {
-    fontSize: "21px",
-    color: "#5c0f22",
-    margin: "8px 0",
-  },
-  subtitle: {
-    color: "#78716c",
-    fontSize: "13px",
-  },
-  amountBox: {
-    background: "#f0fdf4",
-    borderRadius: "12px",
-    padding: "22px 10px",
-    margin: "25px 0",
-  },
-  label: {
-    color: "#64748b",
-    fontSize: "13px",
-  },
+  shop: { fontFamily: "Georgia, serif", fontSize: "22px", color: "#5c0f22" },
+  muted: { fontSize: "13px", color: "#6b5a50", lineHeight: 1.6 },
   amount: {
-    fontSize: "32px",
-    color: "#15803d",
-    margin: "10px 0",
-  },
-  bill: {
-    color: "#475569",
-    fontSize: "14px",
-  },
-  payButton: {
-    width: "100%",
-    padding: "16px",
-    border: "none",
-    borderRadius: "10px",
-    background: "#15803d",
-    color: "#ffffff",
-    fontSize: "16px",
+    fontSize: "34px",
     fontWeight: "bold",
-    cursor: "pointer",
+    color: "#5c0f22",
+    margin: "8px 0 20px",
   },
-  instruction: {
-    color: "#64748b",
-    fontSize: "12px",
-    lineHeight: 1.6,
-    marginTop: "14px",
-  },
-  note: {
-    textAlign: "left",
-    background: "#f8fafc",
-    padding: "14px",
-    borderRadius: "10px",
-    marginTop: "22px",
-    fontSize: "13px",
-    color: "#334155",
-  },
-  warning: {
-    fontSize: "12px",
-    color: "#92400e",
-    lineHeight: 1.6,
-    marginTop: "18px",
-  },
-  footer: {
-    color: "#78716c",
-    fontSize: "12px",
-    marginTop: "25px",
-  },
+  qr: { width: "100%", maxWidth: "240px", margin: "12px auto", display: "block" },
+  primary: { ...button, background: "#5c0f22", color: "#ffe9a8" },
+  secondary: { ...button, background: "transparent", color: "#5c0f22" },
+  steps: { textAlign: "left", fontSize: "14px", lineHeight: 1.8 },
+  upi: { fontWeight: "bold", fontSize: "17px", userSelect: "all" },
 };
 
 export default PaymentPage;
