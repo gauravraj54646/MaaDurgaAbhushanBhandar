@@ -2,9 +2,15 @@ import React, { useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 
 const SHOP_NAME = "Maa Durga Abhushan Bhandar";
-const SHOP_UPI_ID = "8529137373@ibl";
-const RECEIVER = "Gaurav Kumar";
-const QR_PATH = "/shop-qr.png";
+const SHOP_UPI_ID1 = "8529137373@ibl";
+const SHOP_UPI_ID2 = "rajkishor.sah9@ybl";   //pephone
+const SHOP_UPI_ID3 = "rajkishorsah5059@sbi";    //sbi
+const RECEIVER1 = "Gaurav Kumar";
+const RECEIVER2 = "Raj Kishor Sah";
+const RECEIVER3 = "Raj Kishor Sah";
+const QR_PATH1 = "/shop-qr1.png";
+const QR_PATH2 = "/shop-qr2.png";
+const QR_PATH3 = "/shop-qr3.png";
 const WHATSAPP_NUMBER = "919204333944"; // country code 91 + number
 
 const PaymentPage = () => {
@@ -39,8 +45,8 @@ const PaymentPage = () => {
   });
 
   const upiLink =
-    `upi://pay?pa=${SHOP_UPI_ID}` +
-    `&pn=${encodeURIComponent(RECEIVER)}` +
+    `upi://pay?pa=${SHOP_UPI_ID2}` +
+    `&pn=${encodeURIComponent(RECEIVER2)}` +
     `&am=${amount.toFixed(2)}&cu=INR` +
     `&tn=${encodeURIComponent(`Bill No ${billNo}`)}`;
 
@@ -50,7 +56,7 @@ const PaymentPage = () => {
 
   const copyId = async () => {
     try {
-      await navigator.clipboard.writeText(SHOP_UPI_ID);
+      await navigator.clipboard.writeText(SHOP_UPI_ID2);
       setCopied("Copied");
     } catch {
       setCopied("Press and hold the ID to copy");
@@ -90,7 +96,7 @@ const PaymentPage = () => {
                 Didn't open? Copy the UPI ID below. Check your UPI history
                 first to avoid paying twice.
               </p>
-              <p style={s.upi}>{SHOP_UPI_ID}</p>
+              <p style={s.upi}>{SHOP_UPI_ID2}</p>
               <button type="button" onClick={copyId} style={s.secondary}>
                 Copy UPI ID
               </button>
@@ -106,9 +112,9 @@ const PaymentPage = () => {
         {/* QR */}
         <section style={s.section}>
           <p style={s.label}>Or scan the QR code</p>
-          <img src={QR_PATH} alt="Shop UPI QR code" style={s.qr} />
-          <p style={s.muted}>{RECEIVER}</p>
-          <a href={QR_PATH} download="maa-durga-qr.png" style={s.link}>
+          <img src={QR_PATH2} alt="Shop UPI QR code" style={s.qr} />
+          <p style={s.muted}>{RECEIVER2}</p>
+          <a href={QR_PATH2} download="maa-durga-qr.png" style={s.link}>
             Download QR
           </a>
         </section>
