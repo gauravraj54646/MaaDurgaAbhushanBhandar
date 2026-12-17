@@ -5,68 +5,92 @@ import {
   shareBillFile,
 } from "../utils/whatsapp";
 
-// bill: { billNo, billDate, customerName, mobileNo, grandTotal, balanceDue, photoUrl }
 const WhatsAppShare = ({ bill }) => {
-  const [state, setState] = useState("idle"); // idle | preparing | ready
+  const [state, setState] = useState("idle");
   const [note, setNote] = useState("");
   const fileRef = useRef(null);
+  const requestRef = useRef(0);
 
-  // A different photo means the prepared file is no longer valid
+  // Reset prepared photo when the bill or its photo changes
   useEffect(() => {
+    requestRef.current += 1; // makes older downloads outdated
     fileRef.current = null;
     setState("idle");
     setNote("");
-  }, [bill.photoUrl]);
+  }, [bill.id, bill.photoUrl]);
 
+  // Share bill photo
   const handlePhotoButton = async () => {
-    // Second tap: share right away, with no await before it
+    // Second tap: open native share sheet
     if (state === "ready" && fileRef.current) {
+      setNote("");
       try {
         await shareBillFile(fileRef.current, bill);
       } catch (err) {
         if (err?.name !== "AbortError") {
-          setNote("Could not open the share sheet. Use the WhatsApp button instead.");
+          console.error(err);
+          setNote("Could not open share sheet. Please try again.");
         }
       }
       return;
     }
 
-    // First tap: download the photo
+    // First tap: prepare photo
     setState("preparing");
     setNote("");
+    const requestId = requestRef.current;
 
     try {
       const file = await fetchBillPhotoFile(bill);
+      if (requestId !== requestRef.current) return; // bill changed
 
       if (file) {
         fileRef.current = file;
         setState("ready");
       } else {
         setState("idle");
-        setNote("This browser can't share photos. Use the WhatsApp button (it includes the photo link).");
+        setNote(
+          "This browser cannot share photos. The WhatsApp button sends only the message."
+        );
       }
     } catch (err) {
+      if (requestId !== requestRef.current) return;
+      console.error(err);
       setState("idle");
-      setNote("Could not load the photo. Check your internet and try again.");
+      setNote("Could not load bill photo. Please try again.");
     }
   };
 
   const photoLabel =
-    state === "preparing" ? "Preparing..." : state === "ready" ? "Share now" : "Send Photo";
+    state === "preparing"
+      ? "Preparing..."
+      : state === "ready"
+      ? "Share Now"
+      : "Send Photo";
 
   return (
     <div>
       <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-        <button type="button" onClick={() => openWhatsAppChat(bill)} style={waBtn}>
+        {/* WhatsApp message with due amount and UPI link */}
+        <button
+          type="button"
+          onClick={() => openWhatsAppChat(bill)}
+          style={waBtn}
+        >
           WhatsApp
         </button>
 
+        {/* Actual bill photo sharing */}
         {bill.photoUrl && (
           <button
             type="button"
             onClick={handlePhotoButton}
             disabled={state === "preparing"}
-            style={waBtn}
+            style={{
+              ...waBtn,
+              opacity: state === "preparing" ? 0.6 : 1,
+              cursor: state === "preparing" ? "wait" : "pointer",
+            }}
           >
             {photoLabel}
           </button>
@@ -74,7 +98,9 @@ const WhatsAppShare = ({ bill }) => {
       </div>
 
       {note && (
-        <p style={{ color: "#f59e0b", fontSize: "12px", margin: "8px 0 0" }}>{note}</p>
+        <p style={{ color: "#f59e0b", fontSize: "12px", margin: "8px 0 0" }}>
+          {note}
+        </p>
       )}
     </div>
   );
