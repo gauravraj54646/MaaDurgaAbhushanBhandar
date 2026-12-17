@@ -46,7 +46,7 @@ const PaymentPage = () => {
 
   const waLink =
     `https://wa.me/${WHATSAPP_NUMBER}` +
-    `?text=${encodeURIComponent(`Hi, Bill No ${billNo}`)}`;
+    `?text=${encodeURIComponent(`Hi\nBill No ${billNo}`)}`;
 
   const copyId = async () => {
     try {
@@ -117,16 +117,20 @@ const PaymentPage = () => {
 
         {/* Footer */}
         <footer style={s.footer}>
-          <p style={s.muted}>After paying, send the screenshot on</p>
+          <p style={s.muted}>After paying, send us the screenshot</p>
           <a
             href={waLink}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Message us on WhatsApp"
             style={s.wa}
           >
-            <FaWhatsapp aria-hidden="true" color="#25d366" size={20} />
-            WhatsApp
+            <FaWhatsapp
+              aria-hidden="true"
+              color="#25d366"
+              size={22}
+              style={{ flexShrink: 0 }}
+            />
+            <span>Send on WhatsApp</span>
           </a>
           <p style={s.thanks}>Thank you!</p>
         </footer>
@@ -255,12 +259,19 @@ const s = {
   },
   footer: { margin: 0 },
   wa: {
-    display: "inline-flex",
+    display: "flex",
     alignItems: "center",
-    gap: "8px",
-    marginTop: "12px",
-    fontSize: "15px",
+    justifyContent: "center",
+    gap: "10px",
+    width: "100%",
+    boxSizing: "border-box",
+    marginTop: "24px",
+    padding: "16px",
+    borderRadius: "10px",
+    border: `1px solid ${MAROON}`,
+    fontSize: "16px",
     fontWeight: 600,
+    lineHeight: 1,
     color: MAROON,
     textDecoration: "none",
   },
@@ -268,7 +279,7 @@ const s = {
     fontFamily: "Georgia, serif",
     fontSize: "16px",
     color: MAROON,
-    margin: "20px 0 0",
+    margin: "40px 0 0",
   },
 };
 
