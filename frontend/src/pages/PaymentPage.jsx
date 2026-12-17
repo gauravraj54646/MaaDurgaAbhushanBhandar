@@ -5,6 +5,7 @@ const SHOP_NAME = "Maa Durga Abhushan Bhandar";
 const SHOP_UPI_ID = "8529137373@ibl";
 const RECEIVER = "Gaurav Kumar";
 const QR_PATH = "/shop-qr.png";
+const WHATSAPP_NUMBER = "919204333944"; // country code 91 + number
 
 const PaymentPage = () => {
   const [copied, setCopied] = useState("");
@@ -42,6 +43,10 @@ const PaymentPage = () => {
     `&pn=${encodeURIComponent(RECEIVER)}` +
     `&am=${amount.toFixed(2)}&cu=INR` +
     `&tn=${encodeURIComponent(`Bill No ${billNo}`)}`;
+
+  const waLink =
+    `https://wa.me/${WHATSAPP_NUMBER}` +
+    `?text=${encodeURIComponent(`Hi, Bill No ${billNo}`)}`;
 
   const copyId = async () => {
     try {
@@ -112,16 +117,18 @@ const PaymentPage = () => {
 
         {/* Footer */}
         <footer style={s.footer}>
-          <p style={s.muted}>
-            After paying, send the screenshot on WhatsApp{" "}
-            <FaWhatsapp
-              aria-hidden="true"
-              color="#25d366"
-              size={16}
-              style={{ verticalAlign: "text-bottom" }}
-            />
-          </p>
-          <p style={s.thanks}>Thank you</p>
+          <p style={s.muted}>After paying, send the screenshot on</p>
+          <a
+            href={waLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Message us on WhatsApp"
+            style={s.wa}
+          >
+            <FaWhatsapp aria-hidden="true" color="#25d366" size={20} />
+            WhatsApp
+          </a>
+          <p style={s.thanks}>Thank you!</p>
         </footer>
       </div>
     </main>
@@ -247,6 +254,16 @@ const s = {
     textUnderlineOffset: "4px",
   },
   footer: { margin: 0 },
+  wa: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "8px",
+    marginTop: "12px",
+    fontSize: "15px",
+    fontWeight: 600,
+    color: MAROON,
+    textDecoration: "none",
+  },
   thanks: {
     fontFamily: "Georgia, serif",
     fontSize: "16px",
