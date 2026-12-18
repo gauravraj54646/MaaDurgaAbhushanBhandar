@@ -62,17 +62,16 @@ export const generateUPILink = (dueAmount, billNo) => {
 };
 
 // Web payment page link
-const getPaymentPageUrl = (dueAmount, billNo) => {
-  const due = toAmount(dueAmount);
+const getPaymentPageUrl = (dueAmount, billNo, mobileNo) => {
+  const due = Number(dueAmount);
   const billNumber = cleanText(billNo);
+  const last4 = String(mobileNo || "").replace(/\D/g, "").slice(-4);
 
-  if (due <= 0 || !billNumber) return null;
+  if (!Number.isFinite(due) || due <= 0 || !billNumber || last4.length !== 4) {
+    return null;
+  }
 
-  const params = new URLSearchParams({
-    amount: due.toFixed(2),
-    billNo: billNumber,
-  });
-
+  const params = new URLSearchParams({ billNo: billNumber, m: last4 });
   return `${window.location.origin}/pay?${params.toString()}`;
 };
 
@@ -81,6 +80,7 @@ export const buildBillMessage = ({
   customerName,
   billNo,
   billDate,
+  mobileNo,
   grandTotal,
   balanceDue,
   photoUrl,
@@ -101,7 +101,7 @@ export const buildBillMessage = ({
   out.push("");
 
   // Bill summary (what the customer scans first)
-  out.push(date ? `Bill No: *${billNumber}*  •Date  ${date}` : `Bill No: *${billNumber}*`);
+  out.push(date ? `Bill No: *${billNumber}*  • Date:  ${date}` : `Bill No: *${billNumber}*`);
 
   if (total > 0) {
     out.push(paid > 0 && due > 0
@@ -116,7 +116,7 @@ export const buildBillMessage = ({
   }
 
   // Payment link on its own line so it is easy to tap
-  const paymentPageUrl = getPaymentPageUrl(due, billNumber);
+  const paymentPageUrl = getPaymentPageUrl(due, billNumber, mobileNo);
 
   if (paymentPageUrl) {
     out.push("");

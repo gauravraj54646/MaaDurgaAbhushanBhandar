@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 
 const SHOP_NAME = "Maa Durga Abhushan Bhandar";
@@ -14,31 +14,61 @@ const QR_PATH3 = "/shop-qr3.png";
 const WHATSAPP_NUMBER = "919204333944"; // country code 91 + number
 
 const PaymentPage = () => {
-  const [copied, setCopied] = useState("");
-  const [showHelp, setShowHelp] = useState(false);
+ const [copied, setCopied] = useState("");
+const [showHelp, setShowHelp] = useState(false);
+const [status, setStatus] = useState("loading"); // loading | ok | notfound | paid | error
+const [amount, setAmount] = useState(0);
 
-  const params = new URLSearchParams(window.location.search);
-  const amount = Number(params.get("amount"));
-  const billNo = (params.get("billNo") || "").trim();
+const params = new URLSearchParams(window.location.search);
+const billNo = (params.get("billNo") || "").trim();
+const last4 = (params.get("m") || "").trim();
 
-  const valid =
-    Number.isFinite(amount) &&
-    amount > 0 &&
-    amount <= 10000000 &&
-    billNo.length > 0 &&
-    billNo.length <= 60;
+useEffect(() => {
+  let cancelled = false;
 
-  if (!valid) {
-    return (
-      <main style={s.page}>
-        <div style={s.card}>
-          <h1 style={s.shop}>Invalid payment link</h1>
-          <p style={s.muted}>Please contact {SHOP_NAME} for your bill.</p>
-        </div>
-      </main>
-    );
-  }
+  const loadDue = async () => {
+    try {
+      const res = await fetch(
+        `/api/public/bill-due?billNo=${encodeURIComponent(billNo)}&m=${encodeURIComponent(last4)}`
+      );
+      if (res.status === 404) return !cancelled && setStatus("notfound");
+      if (!res.ok) throw new Error("Request failed");
 
+      const data = await res.json();
+      if (cancelled) return;
+
+      if (data.balanceDue <= 0) {
+        setStatus("paid");
+      } else {
+        setAmount(data.balanceDue);
+        setStatus("ok");
+      }
+    } catch {
+      if (!cancelled) setStatus("error");
+    }
+  };
+
+  loadDue();
+  return () => { cancelled = true; };
+}, [billNo, last4]);
+
+ if (status !== "ok") {
+  const messages = {
+    loading: "Checking your bill...",
+    paid: "This bill is fully paid. Thank you!",
+    notfound: "We could not find this bill. Please contact the shop.",
+    error: "Could not load the bill. Please check your internet and try again.",
+  };
+
+  return (
+    <main style={s.page}>
+      <div style={s.card}>
+        <h1 style={s.shop}>{SHOP_NAME}</h1>
+        <p style={s.muted}>{messages[status]}</p>
+      </div>
+    </main>
+  );
+}
   const rupees = amount.toLocaleString("en-IN", {
     style: "currency",
     currency: "INR",
