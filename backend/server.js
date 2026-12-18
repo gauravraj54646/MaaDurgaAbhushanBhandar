@@ -70,6 +70,9 @@ app.use("/api/relationships", require("./routes/relationshipRoutes"));
 //bill photo upload
 app.use('/api/uploads', require('./routes/uploadRoutes'));
 
+//publib-bill-amount-fetch
+app.use('/api/public', require('./routes/publicRoutes'));
+
 // ============================================================
 // PRODUCTION FRONTEND
 // ============================================================
