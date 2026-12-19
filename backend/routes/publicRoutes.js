@@ -1,8 +1,10 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
-const { getPublicDue,
-        getPublicBill,
-        getPublicBillPhoto, } = require('../controllers/publicBillController');
+const {
+  getPublicDue,
+  getPublicBill,
+  getPublicBillPhoto,
+} = require('../controllers/publicBillController');
 
 const router = express.Router();
 
@@ -14,7 +16,7 @@ const limiter = rateLimit({
   message: { message: 'Too many attempts. Please try again later.' },
 });
 
-router.get('/bill-due', limiter, getPublicDue); // GET only, no login
+router.get('/bill-due', limiter, getPublicDue);
 router.get('/bill', limiter, getPublicBill);
 router.get('/bill-photo', limiter, getPublicBillPhoto);
 

@@ -1,3 +1,4 @@
+const { Readable } = require('stream');
 const Bill = require('../models/Bill');
 
 const notFound = { message: 'Bill not found.' };
@@ -55,8 +56,6 @@ const getPublicBill = async (req, res) => {
       return res.status(404).json(notFound);
     }
 
-    // Only these three fields are ever sent 
-    //photoUrl: bill.photo?.url || '',
     res.set('Cache-Control', 'no-store');
     res.json({
       billNo: bill.billNo,
@@ -68,8 +67,6 @@ const getPublicBill = async (req, res) => {
     res.status(500).json({ message: 'Something went wrong.' });
   }
 };
-
-const { Readable } = require('stream');
 
 const getPublicBillPhoto = async (req, res) => {
   try {
@@ -113,5 +110,3 @@ const getPublicBillPhoto = async (req, res) => {
 };
 
 module.exports = { getPublicDue, getPublicBill, getPublicBillPhoto };
-
-module.exports = { getPublicDue, getPublicBill };
