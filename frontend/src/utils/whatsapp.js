@@ -75,6 +75,17 @@ const getPaymentPageUrl = (dueAmount, billNo, mobileNo) => {
   return `${window.location.origin}/pay?${params.toString()}`;
 };
 
+// Bill page link (photo, bill no. and date only)
+const getBillPageUrl = (billNo, mobileNo) => {
+  const billNumber = cleanText(billNo);
+  const last4 = String(mobileNo || "").replace(/\D/g, "").slice(-4);
+
+  if (!billNumber || last4.length !== 4) return null;
+
+  const params = new URLSearchParams({ billNo: billNumber, m: last4 });
+  return `${window.location.origin}/bill?${params.toString()}`;
+};
+
 // Build WhatsApp bill message
 export const buildBillMessage = ({
   customerName,
@@ -124,11 +135,13 @@ export const buildBillMessage = ({
     out.push(paymentPageUrl);
   }
 
-  if (photoUrl) {
-    out.push("");
-    out.push("View your bill:");
-    out.push(photoUrl);
-  }
+const billPageUrl = photoUrl ? getBillPageUrl(billNumber, mobileNo) : null;
+
+if (billPageUrl) {
+  out.push("");
+  out.push("View your bill:");
+  out.push(billPageUrl);
+}
 
   out.push("");
   out.push("Please visit again!");
