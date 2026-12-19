@@ -51,6 +51,7 @@ import FamilyTree from "./admin/FamilyTree";
 import AddVyapar from "./admin/AddVyapar";
 import ManageVyapars from "./admin/ManageVyapars";
 import PaymentPage from "./pages/PaymentPage";
+import BillPage from "./pages/BillPage";
 
 function App() {
   return (
@@ -253,6 +254,7 @@ function App() {
 
           <Route path="/admin/vyapar/:id/edit" element={<EditVyapar />} />
           <Route path="/pay" element={<PaymentPage />} />
+          <Route path="/bill" element={<BillPage />} />
         </Routes>
       </div>
 
